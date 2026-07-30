@@ -3,7 +3,7 @@ package betterwithrollback.command;
 import betterwithrollback.BetterWithRollback;
 import betterwithrollback.RollbackManager;
 import betterwithrollback.config.Data;
-import betterwithrollback.util.Feedback;
+import melib.util.Feedback;
 import betterwithrollback.util.RollbackUtil;
 import com.mojang.brigadier.Command;
 import com.mojang.nbt.NbtIo;
@@ -234,7 +234,7 @@ public class CommandLogicRollback {
 
 	public static int rollbackStatus(@NotNull PlayerServer sender) {
 		long used = RollbackManager.getTrackedSize();
-		long limit = RollbackUtil.parseSize(Data.MainConfig.config.sizeLimit);
+		long limit = RollbackUtil.parseSize(Data.MainConfig.config().sizeLimit);
 		long archived = RollbackUtil.sizeOf(RollbackManager.archiveDir);
 
 		sender.sendMessage(TextFormatting.GRAY + "< " + TextFormatting.LIGHT_GRAY + "Rollback Storage:" + TextFormatting.GRAY + " >");
@@ -244,9 +244,9 @@ public class CommandLogicRollback {
 		sender.sendMessage(TextFormatting.GRAY + "  > " + TextFormatting.LIGHT_GRAY + "Archived (never pruned): " + TextFormatting.GRAY + "["
 			+ TextFormatting.LIGHT_GRAY + RollbackUtil.formatSize(archived) + TextFormatting.GRAY + "]");
 		sender.sendMessage(TextFormatting.GRAY + "  > " + TextFormatting.LIGHT_GRAY + "Auto Snapshots: " + TextFormatting.GRAY + "["
-			+ TextFormatting.LIGHT_GRAY + Data.MainConfig.config.snapshotsEnabled + TextFormatting.GRAY + "]"
+			+ TextFormatting.LIGHT_GRAY + Data.MainConfig.config().snapshotsEnabled + TextFormatting.GRAY + "]"
 			+ TextFormatting.LIGHT_GRAY + " Auto Backups: " + TextFormatting.GRAY + "["
-			+ TextFormatting.LIGHT_GRAY + Data.MainConfig.config.backupsEnabled + TextFormatting.GRAY + "]");
+			+ TextFormatting.LIGHT_GRAY + Data.MainConfig.config().backupsEnabled + TextFormatting.GRAY + "]");
 		sender.sendMessage(TextFormatting.GRAY + "<>");
 		return Command.SINGLE_SUCCESS;
 	}
@@ -276,12 +276,12 @@ public class CommandLogicRollback {
 	}
 
 	public static int toggleAutoSnapshots(PlayerServer sender) {
-		if(Data.MainConfig.config.snapshotsEnabled){
-			Data.MainConfig.config.snapshotsEnabled = false;
+		if(Data.MainConfig.config().snapshotsEnabled){
+			Data.MainConfig.config().snapshotsEnabled = false;
 			Data.MainConfig.save();
 			Feedback.destructive(sender, "Automatic Snapshots Disabled");
 		} else {
-			Data.MainConfig.config.snapshotsEnabled = true;
+			Data.MainConfig.config().snapshotsEnabled = true;
 			Data.MainConfig.save();
 			Feedback.success(sender, "Automatic Snapshots Enabled!");
 		}
@@ -289,12 +289,12 @@ public class CommandLogicRollback {
 	}
 
 	public static int toggleAutoBackups(PlayerServer sender) {
-		if(Data.MainConfig.config.backupsEnabled){
-			Data.MainConfig.config.backupsEnabled = false;
+		if(Data.MainConfig.config().backupsEnabled){
+			Data.MainConfig.config().backupsEnabled = false;
 			Data.MainConfig.save();
 			Feedback.destructive(sender, "Automatic Backups Disabled");
 		} else {
-			Data.MainConfig.config.backupsEnabled = true;
+			Data.MainConfig.config().backupsEnabled = true;
 			Data.MainConfig.save();
 			Feedback.success(sender, "Automatic Backups Enabled!");
 		}

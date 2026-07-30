@@ -3,6 +3,8 @@ package betterwithrollback;
 import betterwithrollback.command.CommandRollback;
 import betterwithrollback.config.Config;
 import betterwithrollback.config.Data;
+import melib.MelibCommands;
+import melib.MelibServer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -22,6 +24,9 @@ public class BetterWithRollback implements ModInitializer {
 		LOGGER.info("Better with Rollback initializing!");
 		Data.MainConfig.reload();
 		RollbackManager.onInit();
+		MelibCommands.onServerRegister(BetterWithRollback::registerServerCommands);
+		MelibServer.onStarted(BetterWithRollback::afterServerStart);
+		MelibServer.onTick(RollbackManager::tick);
 		LOGGER.info("Better with Rollback initialized!");
 	}
 
@@ -29,13 +34,10 @@ public class BetterWithRollback implements ModInitializer {
 		CommandManager.registerCommand(new CommandRollback());
 	}
 
-	public static void registerClientCommands() {
-	}
-
 	public static void afterServerStart() {
 		if (isServer) {
 			//a zeroed timestamp would fire every timer immediately on first boot
-			Config config = Data.MainConfig.config;
+			Config config = Data.MainConfig.config();
 			config.lastSnapshot = correctTimeIfZERO(config.lastSnapshot);
 			config.lastBackup = correctTimeIfZERO(config.lastBackup);
 			config.lastSnapshotPrune = correctTimeIfZERO(config.lastSnapshotPrune);
