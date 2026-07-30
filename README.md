@@ -1,39 +1,87 @@
-# Example Mod
+# Better with Rollback
 
-Template for making Babric mods for BTA!
+Chunk snapshots, full world backups, and griefing rollback for [Better than Adventure](https://betterthanadventure.net/) servers.
 
-**Note: *DO NOT fork this repository unless you want to contribute!***
+Chunks that players actually modify are queued and periodically snapshot to disk. Whole-world backups are taken on a slower timer. An admin can then list every capture for a chunk (or an area) and roll it back to any of them.
 
-## Prerequisites
-- JDK for Java 21 ([Eclipse Temurin](https://adoptium.net/temurin/releases/) recommended)
-- [Intellij IDEA](https://www.jetbrains.com/idea/download/) (Scroll down for the free community edition, if using linux **DO NOT** use the flatpak distribution)
-- Minecraft Development plugin (Optional, but highly recommended)
+## Commands
 
-## Setup instructions
-   
+All commands require admin.
 
-1. Click the `Use this template` button on this repo's page above (Will only appear if logged in). Choose `Create a new repository`, you will be redirected to a new page. Enter your repo's name and description, and hit `Create repository`.  
-   To get your project, open IntelliJ IDEA and click `Clone Repository` (`Get from VCS` on older versions). Select `Repository URL` and enter your repo's url
+| Command | Description |
+| --- | --- |
+| `/rollback` | List every capture for the chunk you are standing in. |
+| `/rollback area <x1 z1> <x2 z2>` | List captures for a rectangular area of chunks. |
+| `/rollback apply <number>` | Roll back to the numbered capture from the last list. |
+| `/rollback archive <number>` | Move that capture into the archive so it is never pruned. |
+| `/rollback unarchive <number>` | Move an archived capture back into normal rotation. |
+| `/rollback status` | Show disk usage against the size limit, archive size, and timer states. |
+| `/rollback takesnapshot` | Snapshot all modified chunks now. |
+| `/rollback takebackup` | Back up the whole world now. |
+| `/rollback prunesnapshots` | Prune snapshots now. |
+| `/rollback prunebackups` | Prune backups now. |
+| `/rollback toggle autosnapshots` | Toggle automatic snapshots. |
+| `/rollback toggle autobackups` | Toggle automatic backups. |
 
-2. After the project has finished importing, close it and open it again.  
-   If that does not work, open the right sidebar with `Gradle` on it, open `Tasks` > `fabric` and run `ideaSyncTask`.
+Rolling back removes non-player entities in the affected chunks and restores blocks, tile entities, heightmap, biomes, temperature, and humidity from the capture.
 
-3. Create a new run configuration by going in `Run > Edit Configurations`.  
-   Then click on the plus icon and select Gradle. In the `Tasks and Arguments` field enter `build`.  
-   Running it will build your finished jar files and put them in `build/libs/`.
+## Backups are drag-and-drop worlds
 
-4. Lastly, open `File` > `Settings` and head to `Build, Execution, Development` > `Build Tools` > `Gradle`.  
-   Make sure `Build and run using` and `Run tests using` is set to `Gradle`.
+A backup is a **complete copy of the world folder** — `level.dat`, `players/`, `data/`, every `dimensions/<id>/dimension.dat`, and every region file. Only `session.lock` is skipped.
 
-5. Done! Now, all that's left is to change every mention of `examplemod` and `turniplabs` to your own mod id and mod group, respectively. Happy modding!
+That means a backup folder can be dropped straight in as a world: copy it into `saves/`, or point `level-name` at it, and it loads as-is. No reassembly needed.
 
-## Tips
+## Storage
 
-1. If you haven't already you should join the BTA modding discord! https://discord.gg/FTUNJhswBT
-2. You can set your username when launching the client run configuration by setting `--username <username>` in your program arguments.
-3. When launching the server run configuration you may want to remove the `nogui` program argument in order to see the regular server GUI.
-4. In Intellij you can double press shift or press ctrl+N to search class files, change the search from the default `Project Files` to `All Places` you can easily explore the classes for your dependencies and even BTA itself.
-5. In Intellij if ctrl+left-click on a field or method you can quickly get information on when and where that field or method is assign or used.
-6. Ensure IntelliJ is updated to the latest version. This is important because this template uses the latest Gradle version and if your IntelliJ installation is outdated, it may not support the latest version.
-7. In the `examplemod.mixins.json` you'll see `"compatibilityLevel": "JAVA_${java}",` along with an error message from the `Minecraft Development` plugin stating `Cannot resolve compatibility level 'JAVA_${java}'`. You can safely ignore this. The Gradle build system has been set up to grab the Java version from your `gradle.properties` and replace `${java}` with it. So the compiled binary will properly have it as `JAVA_8`.
+```
+rollbackdata/
+  snapshots/<dimensionId>/c[x.<x>-z.<z>]/<millis> [date].dat
+  backups/<millis> [date]/                     <- full world copy
+  archived/
+    snapshots/<dimensionId>/c[x.<x>-z.<z>]/<millis> [date].dat
+    backups/<millis> [date]/
+```
 
+Snapshots are single chunks; backups are whole worlds. Both are listed together as "captures", newest first, and archived captures appear in the list marked `*archived`.
+
+## Retention
+
+Pruning is governed by three limits, applied in this order:
+
+1. **Immunity** - the newest `snapshotsImmune` snapshots *per chunk* and `backupsImmune` backups are never deleted.
+2. **Count limit** - `snapshotsLimit` (per chunk) and `backupsLimit` (server-wide). Over the limit, captures are *thinned* by dropping every other eligible capture, so old history gets coarser instead of disappearing; only if thinning cannot reach the limit are the oldest dropped outright. Trimming 40 backups to 8 with 4 immune keeps the newest 4 plus a spread across the rest.
+3. **Size limit** - `sizeLimit` caps the total of `snapshots/` + `backups/`. If usage is still over after count pruning, the oldest non-immune captures are deleted (across snapshots and backups alike) until it fits.
+
+**The archive is exempt from all three.** Archived captures are never pruned and are not counted against `sizeLimit`, so archiving a lot of backups can push disk usage past your configured budget. `/rollback status` reports archive size separately for this reason. If the size limit cannot be met because everything left is immune or archived, a warning is logged rather than deleting protected data.
+
+Anything with `archived` in its name is also skipped by pruning, so a manually renamed folder is still respected.
+
+## Config
+
+`config/betterwithrollback/config.json`:
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `snapshotsEnabled` | `true` | Take automatic snapshots. |
+| `backupsEnabled` | `true` | Take automatic backups. |
+| `timeBetweenSnapshots` | `300` | Seconds between snapshots. |
+| `timeBetweenBackups` | `12` | Hours between backups. |
+| `timeBetweenSnapshotPruning` | `12` | Hours between snapshot prunes. |
+| `timeBetweenBackupPruning` | `96` | Hours between backup prunes. |
+| `snapshotsImmune` | `8` | Newest snapshots per chunk that are never pruned. |
+| `backupsImmune` | `4` | Newest backups that are never pruned. |
+| `snapshotsLimit` | `16` | Max snapshots per chunk. `0` = unlimited. |
+| `backupsLimit` | `8` | Max backups. `0` = unlimited. |
+| `sizeLimit` | `"50GB"` | Disk budget for snapshots + backups. Accepts `KB`/`MB`/`GB`/`TB`, a plain number for bytes, or `""` for unlimited. |
+
+The `last*` keys are saved timers, not settings - they persist so a restart doesn't immediately re-fire every job.
+
+## Compatibility warning
+
+Rollback reads captures through the game's own `ChunkReader` classes, chosen by the `Version` field written into each chunk. BTA **8.0.1 writes Version 3**, and this mod maps versions 1, 2, and 3 to their readers, falling back to the legacy reader.
+
+If a future BTA release bumps the chunk format to Version 4, that fallback will silently misread new captures instead of failing loudly. `RollbackManager.getChunkReaderByVersion` must be updated whenever the game adds a chunk reader version.
+
+All of this to say, DO NOT UPDATE YOUR SERVER USING THIS MOD without first checking this repository for an updated version. You could inadvertently delete chunks out of your world, or worse.
+
+Backups made by MelonUtilities stored dimensions at the backup root rather than under `dimensions/`. Those are detected and still readable for rollback, but they are not drag-and-drop worlds - only backups taken by this mod are.

@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "package": "betterwithrollback.mixin",
+  "compatibilityLevel": "JAVA_${java}",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "CommandManagerMixin"
+  ],
+  "client": [],
+  "server": [
+    "ChunkMixin",
+    "ChunkProviderServerMixin",
+    "MinecraftServerMixin"
+  ]
+}
