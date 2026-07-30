@@ -2,26 +2,28 @@
 
 Chunk snapshots, full world backups, and griefing rollback for [Better than Adventure](https://betterthanadventure.net/) servers.
 
+Requires [Melib](https://github.com/MelonMojito/Melib).
+
 Chunks that players actually modify are queued and periodically snapshot to disk. Whole-world backups are taken on a slower timer. An admin can then list every capture for a chunk (or an area) and roll it back to any of them.
 
 ## Commands
 
 All commands require admin.
 
-| Command | Description |
-| --- | --- |
-| `/rollback` | List every capture for the chunk you are standing in. |
-| `/rollback area <x1 z1> <x2 z2>` | List captures for a rectangular area of chunks. |
-| `/rollback apply <number>` | Roll back to the numbered capture from the last list. |
-| `/rollback archive <number>` | Move that capture into the archive so it is never pruned. |
-| `/rollback unarchive <number>` | Move an archived capture back into normal rotation. |
-| `/rollback status` | Show disk usage against the size limit, archive size, and timer states. |
-| `/rollback takesnapshot` | Snapshot all modified chunks now. |
-| `/rollback takebackup` | Back up the whole world now. |
-| `/rollback prunesnapshots` | Prune snapshots now. |
-| `/rollback prunebackups` | Prune backups now. |
-| `/rollback toggle autosnapshots` | Toggle automatic snapshots. |
-| `/rollback toggle autobackups` | Toggle automatic backups. |
+| Command                          | Description                                                             |
+|----------------------------------|-------------------------------------------------------------------------|
+| `/rollback`                      | List every capture for the chunk you are standing in.                   |
+| `/rollback area <x1 z1> <x2 z2>` | List captures for a rectangular area of chunks.                         |
+| `/rollback apply <number>`       | Roll back to the numbered capture from the last list.                   |
+| `/rollback archive <number>`     | Move that capture into the archive so it is never pruned.               |
+| `/rollback unarchive <number>`   | Move an archived capture back into normal rotation.                     |
+| `/rollback status`               | Show disk usage against the size limit, archive size, and timer states. |
+| `/rollback takesnapshot`         | Snapshot all modified chunks now.                                       |
+| `/rollback takebackup`           | Back up the whole world now.                                            |
+| `/rollback prunesnapshots`       | Prune snapshots now.                                                    |
+| `/rollback prunebackups`         | Prune backups now.                                                      |
+| `/rollback toggle autosnapshots` | Toggle automatic snapshots.                                             |
+| `/rollback toggle autobackups`   | Toggle automatic backups.                                               |
 
 Rolling back removes non-player entities in the affected chunks and restores blocks, tile entities, heightmap, biomes, temperature, and humidity from the capture.
 
@@ -60,19 +62,19 @@ Anything with `archived` in its name is also skipped by pruning, so a manually r
 
 `config/betterwithrollback/config.json`:
 
-| Key | Default | Description |
-| --- | --- | --- |
-| `snapshotsEnabled` | `true` | Take automatic snapshots. |
-| `backupsEnabled` | `true` | Take automatic backups. |
-| `timeBetweenSnapshots` | `300` | Seconds between snapshots. |
-| `timeBetweenBackups` | `12` | Hours between backups. |
-| `timeBetweenSnapshotPruning` | `12` | Hours between snapshot prunes. |
-| `timeBetweenBackupPruning` | `96` | Hours between backup prunes. |
-| `snapshotsImmune` | `8` | Newest snapshots per chunk that are never pruned. |
-| `backupsImmune` | `4` | Newest backups that are never pruned. |
-| `snapshotsLimit` | `16` | Max snapshots per chunk. `0` = unlimited. |
-| `backupsLimit` | `8` | Max backups. `0` = unlimited. |
-| `sizeLimit` | `"50GB"` | Disk budget for snapshots + backups. Accepts `KB`/`MB`/`GB`/`TB`, a plain number for bytes, or `""` for unlimited. |
+| Key                          | Default  | Description                                                                                                        |
+|------------------------------|----------|--------------------------------------------------------------------------------------------------------------------|
+| `snapshotsEnabled`           | `true`   | Take automatic snapshots.                                                                                          |
+| `backupsEnabled`             | `true`   | Take automatic backups.                                                                                            |
+| `timeBetweenSnapshots`       | `300`    | Seconds between snapshots.                                                                                         |
+| `timeBetweenBackups`         | `12`     | Hours between backups.                                                                                             |
+| `timeBetweenSnapshotPruning` | `12`     | Hours between snapshot prunes.                                                                                     |
+| `timeBetweenBackupPruning`   | `96`     | Hours between backup prunes.                                                                                       |
+| `snapshotsImmune`            | `8`      | Newest snapshots per chunk that are never pruned.                                                                  |
+| `backupsImmune`              | `4`      | Newest backups that are never pruned.                                                                              |
+| `snapshotsLimit`             | `16`     | Max snapshots per chunk. `0` = unlimited.                                                                          |
+| `backupsLimit`               | `8`      | Max backups. `0` = unlimited.                                                                                      |
+| `sizeLimit`                  | `"50GB"` | Disk budget for snapshots + backups. Accepts `KB`/`MB`/`GB`/`TB`, a plain number for bytes, or `""` for unlimited. |
 
 The `last*` keys are saved timers, not settings - they persist so a restart doesn't immediately re-fire every job.
 

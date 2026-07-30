@@ -5,13 +5,10 @@
   "injectors": {
     "defaultRequire": 1
   },
-  "mixins": [
-    "CommandManagerMixin"
-  ],
+  "mixins": [],
   "client": [],
   "server": [
     "ChunkMixin",
-    "ChunkProviderServerMixin",
-    "MinecraftServerMixin"
+    "ChunkProviderServerMixin"
   ]
 }

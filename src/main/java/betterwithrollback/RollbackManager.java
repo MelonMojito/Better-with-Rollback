@@ -461,7 +461,7 @@ public class RollbackManager {
 
 	/** Every snapshot and backup that automatic pruning is allowed to delete, oldest first. */
 	private static List<File> collectPrunableCaptures() {
-		Config config = Data.MainConfig.config;
+		Config config = Data.MainConfig.config();
 		List<File> prunable = new ArrayList<>();
 
 		File[] dimensions = snapshotsDir.listFiles();
@@ -496,7 +496,7 @@ public class RollbackManager {
 
 	/** Deletes oldest prunable captures until the tracked size fits the configured budget. */
 	public static int enforceSizeLimit() {
-		long limit = RollbackUtil.parseSize(Data.MainConfig.config.sizeLimit);
+		long limit = RollbackUtil.parseSize(Data.MainConfig.config().sizeLimit);
 		if (limit == RollbackUtil.UNLIMITED) return 0;
 
 		long size = getTrackedSize();
@@ -513,7 +513,7 @@ public class RollbackManager {
 
 		if (size > limit) {
 			BetterWithRollback.LOGGER.warn("rollbackdata is {} which is still over the {} size limit; the newest immune captures and the archive cannot be pruned.",
-				RollbackUtil.formatSize(size), Data.MainConfig.config.sizeLimit);
+				RollbackUtil.formatSize(size), Data.MainConfig.config().sizeLimit);
 		}
 		return deleted;
 	}
@@ -525,7 +525,7 @@ public class RollbackManager {
 		lock = true;
 		new Thread(() -> {
 			try {
-				Config config = Data.MainConfig.config;
+				Config config = Data.MainConfig.config();
 				int deleted = 0;
 
 				File[] dimensions = snapshotsDir.listFiles();
@@ -557,7 +557,7 @@ public class RollbackManager {
 		lock = true;
 		new Thread(() -> {
 			try {
-				Config config = Data.MainConfig.config;
+				Config config = Data.MainConfig.config();
 				int deleted = enforceCountLimit(listNewestFirst(backupsDir, true), config.backupsImmune, config.backupsLimit);
 
 				deleted += enforceSizeLimit();
@@ -688,7 +688,7 @@ public class RollbackManager {
 	}
 
 	public static void tick() {
-		Config config = Data.MainConfig.config;
+		Config config = Data.MainConfig.config();
 
 		double systemTime = System.currentTimeMillis();
 		double difference = (systemTime - config.lastSnapshot);
